@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELIAKIM — Démo recrutement</title>
+    <meta name="description" content="Démo de la plateforme ELIAKIM : site public, candidatures, espace RH et tableau de bord.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand: #4f46e5;
+            --brand-dark: #3730a3;
+            --slate-900: #0f172a;
+            --slate-600: #475569;
+            --slate-100: #f1f5f9;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            color: var(--slate-900);
+            background: linear-gradient(180deg, #eef2ff 0%, #fff 40%);
+            line-height: 1.6;
+        }
+        .container { max-width: 960px; margin: 0 auto; padding: 0 1.25rem; }
+        header { padding: 3rem 0 2rem; text-align: center; }
+        .logo {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 3.5rem; height: 3.5rem; border-radius: 1rem;
+            background: linear-gradient(135deg, var(--brand), var(--brand-dark));
+            color: #fff; font-weight: 800; font-size: 1.25rem;
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.35);
+        }
+        h1 { margin-top: 1.25rem; font-size: clamp(1.75rem, 4vw, 2.5rem); letter-spacing: -0.02em; }
+        .subtitle { margin-top: 0.75rem; color: var(--slate-600); font-size: 1.05rem; max-width: 36rem; margin-inline: auto; }
+        .cta-row { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; margin-top: 2rem; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            padding: 0.85rem 1.35rem; border-radius: 0.85rem;
+            font-weight: 600; font-size: 0.95rem; text-decoration: none;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary {
+            background: var(--brand); color: #fff;
+            box-shadow: 0 8px 24px rgba(79, 70, 229, 0.35);
+        }
+        .btn-primary:hover { background: var(--brand-dark); }
+        .btn-secondary { background: #fff; color: var(--slate-900); border: 1px solid #e2e8f0; }
+        .grid { display: grid; gap: 1rem; margin: 3rem 0; }
+        @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+        .card {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 1rem;
+            padding: 1.25rem 1.35rem; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.04);
+        }
+        .card h2 { font-size: 1rem; margin-bottom: 0.35rem; }
+        .card p { color: var(--slate-600); font-size: 0.9rem; }
+        .card a { color: var(--brand); font-weight: 600; text-decoration: none; font-size: 0.9rem; }
+        .card a:hover { text-decoration: underline; }
+        .accounts {
+            background: var(--slate-900); color: #e2e8f0; border-radius: 1.25rem;
+            padding: 1.5rem; margin: 2rem 0 3rem;
+        }
+        .accounts h2 { color: #fff; font-size: 1.1rem; margin-bottom: 1rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        th { color: #94a3b8; font-weight: 500; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        code { background: rgba(255,255,255,0.08); padding: 0.15rem 0.4rem; border-radius: 0.35rem; font-size: 0.85em; }
+        pre {
+            background: #1e293b; color: #e2e8f0; border-radius: 0.85rem;
+            padding: 1rem 1.15rem; overflow-x: auto; font-size: 0.82rem; line-height: 1.55;
+            margin-top: 0.75rem;
+        }
+        footer { text-align: center; padding: 2rem 0 3rem; color: var(--slate-600); font-size: 0.85rem; }
+        footer a { color: var(--brand); }
+        .badge {
+            display: inline-block; margin-top: 1rem; padding: 0.35rem 0.75rem;
+            background: #ecfdf5; color: #047857; border-radius: 999px;
+            font-size: 0.8rem; font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">E</div>
+            <h1>ELIAKIM Recrutement</h1>
+            <p class="subtitle">
+                Plateforme complète : site public animé, formulaire de candidature,
+                espace RH, pipeline, archives et tableau de bord analytique.
+            </p>
+            <span class="badge">Demo — Laravel 13 · Vue 3 · Inertia</span>
+            <div class="cta-row">
+                <a class="btn btn-primary" href="https://github.com/Exauce09/eliakim" target="_blank" rel="noopener">
+                    Voir le code sur GitHub
+                </a>
+                <a class="btn btn-secondary" href="#installation">Installer la demo locale</a>
+            </div>
+        </header>
+
+        <section class="grid">
+            <article class="card">
+                <h2>Site public</h2>
+                <p>7 offres, filtres, animations, formulaire CV en ligne.</p>
+                <p style="margin-top:0.5rem"><a href="#installation">Lancer en local → /</a></p>
+            </article>
+            <article class="card">
+                <h2>Espace RH</h2>
+                <p>18 candidatures demo, pipeline, notes, historique.</p>
+                <p style="margin-top:0.5rem"><a href="#installation">Lancer en local → /login</a></p>
+            </article>
+            <article class="card">
+                <h2>Tableau de bord</h2>
+                <p>KPIs, graphiques Chart.js, tendances sur 6 mois.</p>
+                <p style="margin-top:0.5rem"><a href="#installation">Lancer en local → /dashboard</a></p>
+            </article>
+            <article class="card">
+                <h2>Depot GitHub</h2>
+                <p>Code source, README et commande demo:install.</p>
+                <p style="margin-top:0.5rem"><a href="https://github.com/Exauce09/eliakim">github.com/Exauce09/eliakim</a></p>
+            </article>
+        </section>
+
+        <section class="accounts">
+            <h2>Comptes de demonstration</h2>
+            <table>
+                <thead>
+                    <tr><th>Role</th><th>Email</th><th>Mot de passe</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Recruteur</td><td><code>recruteur@example.com</code></td><td><code>password</code></td></tr>
+                    <tr><td>Admin</td><td><code>admin@example.com</code></td><td><code>password</code></td></tr>
+                    <tr><td>Manager</td><td><code>manager@example.com</code></td><td><code>password</code></td></tr>
+                    <tr><td>Lecteur</td><td><code>lecteur@example.com</code></td><td><code>password</code></td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="installation" class="card" style="margin-bottom:2rem">
+            <h2>Installation rapide (demo locale)</h2>
+            <p style="color:var(--slate-600);font-size:0.9rem;margin-top:0.35rem">
+                Prerequis : PHP 8.3+, Composer, Node.js 20+
+            </p>
+            <pre>git clone https://github.com/Exauce09/eliakim.git
+cd eliakim
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan demo:install --force
+npm install && npm run build
+php artisan serve</pre>
+            <p style="margin-top:0.75rem;font-size:0.9rem;color:var(--slate-600)">
+                Puis ouvrez <strong>http://127.0.0.1:8000</strong> pour le site public
+                ou <strong>http://127.0.0.1:8000/login</strong> pour l'espace RH.
+            </p>
+        </section>
+
+        <footer>
+            <p>
+                <a href="https://github.com/Exauce09/eliakim">Exauce09/eliakim</a>
+                — MIT License
+            </p>
+        </footer>
+    </div>
+</body>
+</html>

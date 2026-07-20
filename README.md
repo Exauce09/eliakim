@@ -2,21 +2,26 @@
 
 Application Laravel full-stack : site public de recrutement, espace RH, pipeline candidatures, tableau de bord analytique.
 
-## Liens
+---
+
+## Demo
+
+| | Lien |
+|---|------|
+| **Page de demo (GitHub Pages)** | **[https://exauce09.github.io/eliakim/](https://exauce09.github.io/eliakim/)** |
+| **Code source** | [https://github.com/Exauce09/eliakim](https://github.com/Exauce09/eliakim) |
+
+> Apres installation locale (`php artisan serve`) : site public sur [http://127.0.0.1:8000](http://127.0.0.1:8000) · RH sur [http://127.0.0.1:8000/login](http://127.0.0.1:8000/login) · compte demo : `recruteur@example.com` / `password`
+
+---
+
+## Liens locaux (apres installation)
 
 | Ressource | Lien |
 |-----------|------|
-| **Dépôt GitHub** | https://github.com/Exauce09/eliakim |
-| **Site public** | http://127.0.0.1:8000 *(après `php artisan serve`)* |
+| **Site public** | http://127.0.0.1:8000 |
 | **Connexion RH** | http://127.0.0.1:8000/login |
 | **Tableau de bord** | http://127.0.0.1:8000/dashboard |
-
-### Publier sur GitHub
-
-```bash
-git remote add origin https://github.com/Exauce09/eliakim.git
-git push -u origin main
-```
 
 ## Prérequis
 
