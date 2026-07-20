@@ -1,0 +1,104 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Application;
+use App\Models\ApplicationStatus;
+use App\Models\ApplicationStatusHistory;
+use App\Models\Candidate;
+use App\Models\JobPosting;
+use App\Models\User;
+use App\Notifications\ApplicationReceivedNotification;
+use App\Notifications\ApplicationStatusChangedNotification;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+
+class ApplicationService
+{
+    public function __construct(
+        private CvStorageService $cvStorageService,
+    ) {}
+
+    public function submitApplication(
+        JobPosting $jobPosting,
+        array $candidateData,
+        UploadedFile $cv,
+        ?User $submittedBy = null,
+        ?User $assignee = null,
+    ): Application {
+        return DB::transaction(function () use ($jobPosting, $candidateData, $cv, $submittedBy, $assignee) {
+            $candidate = Candidate::create([
+                'first_name' => $candidateData['first_name'],
+                'last_name' => $candidateData['last_name'],
+                'email' => $candidateData['email'],
+                'phone' => $candidateData['phone'] ?? null,
+                'skills' => $candidateData['skills'] ?? null,
+            ]);
+
+            $this->cvStorageService->store($cv, $candidate->id);
+
+            $initialStatus = ApplicationStatus::where('slug', 'recue')->firstOrFail();
+            $assignee ??= $submittedBy ?? User::role(['admin', 'recruteur'])->orderBy('id')->first();
+
+            $application = Application::create([
+                'candidate_id' => $candidate->id,
+                'job_posting_id' => $jobPosting->id,
+                'status_id' => $initialStatus->id,
+                'assigned_to' => $assignee?->id,
+                'applied_at' => now(),
+            ]);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status_id' => null,
+                'to_status_id' => $application->status_id,
+                'changed_by' => $submittedBy?->id,
+                'comment' => $submittedBy
+                    ? 'Candidature créée'
+                    : 'Candidature soumise via le site public',
+            ]);
+
+            $this->notifyNewApplication($application);
+
+            return $application;
+        });
+    }
+    public function changeStatus(
+        Application $application,
+        ApplicationStatus $newStatus,
+        User $user,
+        ?string $comment = null
+    ): Application {
+        return DB::transaction(function () use ($application, $newStatus, $user, $comment) {
+            $oldStatusId = $application->status_id;
+
+            $application->update(['status_id' => $newStatus->id]);
+
+            ApplicationStatusHistory::create([
+                'application_id' => $application->id,
+                'from_status_id' => $oldStatusId,
+                'to_status_id' => $newStatus->id,
+                'changed_by' => $user->id,
+                'comment' => $comment,
+            ]);
+
+            $application->load(['candidate', 'jobPosting', 'status', 'assignee']);
+
+            if ($application->assignee) {
+                $application->assignee->notify(new ApplicationStatusChangedNotification($application, $newStatus));
+            }
+
+            return $application;
+        });
+    }
+
+    public function notifyNewApplication(Application $application): void
+    {
+        $application->load(['candidate', 'jobPosting', 'assignee']);
+
+        if ($application->assignee) {
+            $application->assignee->notify(new ApplicationReceivedNotification($application));
+        }
+    }
+}
