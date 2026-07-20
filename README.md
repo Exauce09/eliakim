@@ -13,6 +13,8 @@ Application Laravel full-stack : site public de recrutement, espace RH, pipeline
 
 > Apres installation locale (`php artisan serve`) : site public sur [http://127.0.0.1:8000](http://127.0.0.1:8000) · RH sur [http://127.0.0.1:8000/login](http://127.0.0.1:8000/login) · compte demo : `recruteur@example.com` / `password`
 
+**Activer GitHub Pages (une seule fois)** : GitHub → Settings → Pages → Source : **GitHub Actions**.
+
 ---
 
 ## Liens locaux (apres installation)
