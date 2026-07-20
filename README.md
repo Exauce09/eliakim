@@ -4,16 +4,19 @@ Application Laravel full-stack : site public de recrutement, espace RH, pipeline
 
 ---
 
-## Demo
+## Demo en ligne (le site web)
+
+**Le site public est en ligne ici :**  
+**[https://exauce09.github.io/eliakim/](https://exauce09.github.io/eliakim/)**
+
+Vous pouvez y voir l’accueil animé, filtrer les offres, ouvrir un détail et simuler une candidature.
 
 | | Lien |
 |---|------|
-| **Page de demo (GitHub Pages)** | **[https://exauce09.github.io/eliakim/](https://exauce09.github.io/eliakim/)** |
+| **Site web (demo)** | **[https://exauce09.github.io/eliakim/](https://exauce09.github.io/eliakim/)** |
 | **Code source** | [https://github.com/Exauce09/eliakim](https://github.com/Exauce09/eliakim) |
 
-> Apres installation locale (`php artisan serve`) : site public sur [http://127.0.0.1:8000](http://127.0.0.1:8000) · RH sur [http://127.0.0.1:8000/login](http://127.0.0.1:8000/login) · compte demo : `recruteur@example.com` / `password`
-
-**Activer GitHub Pages (une seule fois)** : GitHub → Settings → Pages → Source : **GitHub Actions**.
+> La version GitHub Pages est le **site public** (HTML). L’espace RH complet (dashboard, pipeline, upload réel) tourne en local avec Laravel : [http://127.0.0.1:8000](http://127.0.0.1:8000) · login `recruteur@example.com` / `password`
 
 ---
 
