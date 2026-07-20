@@ -6,7 +6,7 @@ Application Laravel full-stack : site public de recrutement, espace RH, pipeline
 
 | Ressource | Lien |
 |-----------|------|
-| **Dépôt GitHub** | `https://github.com/VOTRE-UTILISATEUR/ELIAKIM` *(à mettre à jour après publication)* |
+| **Dépôt GitHub** | https://github.com/Exauce09/eliakim |
 | **Site public** | http://127.0.0.1:8000 *(après `php artisan serve`)* |
 | **Connexion RH** | http://127.0.0.1:8000/login |
 | **Tableau de bord** | http://127.0.0.1:8000/dashboard |
@@ -14,13 +14,8 @@ Application Laravel full-stack : site public de recrutement, espace RH, pipeline
 ### Publier sur GitHub
 
 ```bash
-# 1. Connexion (une seule fois)
-gh auth login
-
-# 2. Créer le dépôt et pousser le code
-gh repo create ELIAKIM --public --source=. --remote=origin --push
-
-# 3. Mettre à jour l'URL du dépôt dans ce README
+git remote add origin https://github.com/Exauce09/eliakim.git
+git push -u origin main
 ```
 
 ## Prérequis
