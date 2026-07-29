@@ -15,29 +15,24 @@ class DatabaseSeeder extends Seeder
             ApplicationStatusSeeder::class,
         ]);
 
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
-            ['name' => 'Administrateur', 'password' => Hash::make('password')]
-        );
-        $admin->assignRole('admin');
+        $users = [
+            ['email' => 'admin@example.com', 'name' => 'Administrateur', 'role' => 'admin'],
+            ['email' => 'recruteur@example.com', 'name' => 'Marie Recruteur', 'role' => 'recruteur'],
+            ['email' => 'manager@example.com', 'name' => 'Paul Manager', 'role' => 'manager'],
+            ['email' => 'lecteur@example.com', 'name' => 'Luc Lecteur', 'role' => 'lecteur'],
+        ];
 
-        $recruteur = User::firstOrCreate(
-            ['email' => 'recruteur@example.com'],
-            ['name' => 'Marie Recruteur', 'password' => Hash::make('password')]
-        );
-        $recruteur->assignRole('recruteur');
-
-        $manager = User::firstOrCreate(
-            ['email' => 'manager@example.com'],
-            ['name' => 'Paul Manager', 'password' => Hash::make('password')]
-        );
-        $manager->assignRole('manager');
-
-        $lecteur = User::firstOrCreate(
-            ['email' => 'lecteur@example.com'],
-            ['name' => 'Luc Lecteur', 'password' => Hash::make('password')]
-        );
-        $lecteur->assignRole('lecteur');
+        foreach ($users as $data) {
+            $user = User::updateOrCreate(
+                ['email' => $data['email']],
+                [
+                    'name' => $data['name'],
+                    'password' => Hash::make('password'),
+                    'email_verified_at' => now(),
+                ]
+            );
+            $user->syncRoles([$data['role']]);
+        }
 
         $this->call(DemoSeeder::class);
     }

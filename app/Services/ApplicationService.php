@@ -12,7 +12,7 @@ use App\Notifications\ApplicationReceivedNotification;
 use App\Notifications\ApplicationStatusChangedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
 
 class ApplicationService
 {
@@ -28,13 +28,42 @@ class ApplicationService
         ?User $assignee = null,
     ): Application {
         return DB::transaction(function () use ($jobPosting, $candidateData, $cv, $submittedBy, $assignee) {
-            $candidate = Candidate::create([
-                'first_name' => $candidateData['first_name'],
-                'last_name' => $candidateData['last_name'],
-                'email' => $candidateData['email'],
-                'phone' => $candidateData['phone'] ?? null,
-                'skills' => $candidateData['skills'] ?? null,
-            ]);
+            $email = strtolower(trim($candidateData['email']));
+
+            $candidate = Candidate::query()->where('email', $email)->first();
+
+            if ($candidate) {
+                $candidate->update([
+                    'first_name' => $candidateData['first_name'],
+                    'last_name' => $candidateData['last_name'],
+                    'phone' => $candidateData['phone'] ?? $candidate->phone,
+                    'skills' => $candidateData['skills'] ?? $candidate->skills,
+                    'is_archived' => false,
+                    'consent_at' => $candidateData['consent_at'] ?? now(),
+                    'retention_until' => now()->addMonths(config('eliakim.cv_retention_months', 24)),
+                ]);
+            } else {
+                $candidate = Candidate::create([
+                    'first_name' => $candidateData['first_name'],
+                    'last_name' => $candidateData['last_name'],
+                    'email' => $email,
+                    'phone' => $candidateData['phone'] ?? null,
+                    'skills' => $candidateData['skills'] ?? null,
+                    'consent_at' => $candidateData['consent_at'] ?? now(),
+                    'retention_until' => now()->addMonths(config('eliakim.cv_retention_months', 24)),
+                ]);
+            }
+
+            $alreadyApplied = Application::query()
+                ->where('candidate_id', $candidate->id)
+                ->where('job_posting_id', $jobPosting->id)
+                ->exists();
+
+            if ($alreadyApplied) {
+                throw ValidationException::withMessages([
+                    'email' => 'Vous avez déjà candidaté à cette offre avec cet email.',
+                ]);
+            }
 
             $this->cvStorageService->store($cv, $candidate->id);
 
@@ -64,6 +93,7 @@ class ApplicationService
             return $application;
         });
     }
+
     public function changeStatus(
         Application $application,
         ApplicationStatus $newStatus,

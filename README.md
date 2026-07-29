@@ -4,6 +4,11 @@ Application Laravel full-stack : site public de recrutement, espace RH, pipeline
 
 ---
 
+## Programme à suivre
+
+Voir **[ROADMAP.md](ROADMAP.md)** (phases conformité, auth, CI, déploiement).  
+Guide prod : **[DEPLOY.md](DEPLOY.md)**.
+
 ## Demo en ligne (le site web)
 
 **Le site public est en ligne ici :**  

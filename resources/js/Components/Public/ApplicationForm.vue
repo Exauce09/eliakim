@@ -6,6 +6,7 @@ import { ref } from 'vue';
 const props = defineProps({
     job: { type: Object, required: true },
     submitRoute: { type: String, required: true },
+    retentionMonths: { type: Number, default: 24 },
 });
 
 const cvInput = ref(null);
@@ -19,6 +20,7 @@ const form = useForm({
     phone: '',
     skills: '',
     cv: null,
+    consent: false,
 });
 
 const onFileChange = (event) => {
@@ -145,7 +147,21 @@ const submit = () => {
         </div>
 
         <div class="rounded-xl bg-slate-50 px-4 py-3 text-xs text-slate-500">
-            En soumettant ce formulaire, vous acceptez que vos données soient traitées par ELIAKIM dans le cadre de ce recrutement.
+            <label class="flex items-start gap-3 cursor-pointer">
+                <input
+                    v-model="form.consent"
+                    type="checkbox"
+                    class="mt-0.5 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                    required
+                />
+                <span>
+                    J'accepte que mes données personnelles et mon CV soient traités par ELIAKIM dans le cadre de ce recrutement,
+                    conformément à la
+                    <a :href="route('public.privacy')" class="font-semibold text-brand-600 hover:underline" target="_blank">politique de confidentialité</a>
+                    (conservation {{ retentionMonths }} mois). *
+                </span>
+            </label>
+            <InputError :message="form.errors.consent" class="mt-1.5" />
         </div>
 
         <button

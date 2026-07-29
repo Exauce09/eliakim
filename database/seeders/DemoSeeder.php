@@ -129,7 +129,11 @@ class DemoSeeder extends Seeder
 
         $candidates = [];
         foreach ($definitions as $key => $data) {
-            $candidate = Candidate::create($data);
+            $candidate = Candidate::create([
+                ...$data,
+                'consent_at' => now()->subMonths(rand(1, 6)),
+                'retention_until' => now()->addMonths(24),
+            ]);
             $this->createDemoCv($candidate);
             $candidates[$key] = $candidate;
         }

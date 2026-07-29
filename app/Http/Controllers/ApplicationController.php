@@ -74,6 +74,8 @@ class ApplicationController extends Controller
             'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
         ]);
 
+        $validated['consent_at'] = now();
+
         $job = JobPosting::findOrFail($validated['job_posting_id']);
         $assignee = isset($validated['assigned_to'])
             ? User::find($validated['assigned_to'])

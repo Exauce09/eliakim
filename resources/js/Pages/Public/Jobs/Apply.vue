@@ -6,6 +6,7 @@ import { Head, Link } from '@inertiajs/vue3';
 
 defineProps({
     job: Object,
+    retentionMonths: { type: Number, default: 24 },
 });
 </script>
 
@@ -40,6 +41,7 @@ defineProps({
                         <ApplicationForm
                             :job="job"
                             :submit-route="route('public.jobs.apply.store', job.id)"
+                            :retention-months="retentionMonths"
                         />
                     </div>
                 </div>

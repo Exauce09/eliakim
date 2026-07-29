@@ -12,6 +12,7 @@ use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'index'])->name('public.home');
+Route::get('/confidentialite', [PublicController::class, 'privacy'])->name('public.privacy');
 Route::get('/offres/{jobPosting}', [PublicController::class, 'showJob'])->name('public.jobs.show');
 Route::get('/offres/{jobPosting}/postuler', [PublicController::class, 'applyForm'])->name('public.jobs.apply');
 Route::post('/offres/{jobPosting}/postuler', [PublicController::class, 'storeApplication'])

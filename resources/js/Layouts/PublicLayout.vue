@@ -102,6 +102,7 @@ const logoTextClass = computed(() =>
                             <li><a href="mailto:rh@eliakim-recrutement.fr" class="transition hover:text-white">rh@eliakim-recrutement.fr</a></li>
                             <li>+33 1 23 45 67 89</li>
                             <li>Paris & Lyon</li>
+                            <li><Link :href="route('public.privacy')" class="transition hover:text-white">Confidentialité</Link></li>
                         </ul>
                     </div>
                 </div>

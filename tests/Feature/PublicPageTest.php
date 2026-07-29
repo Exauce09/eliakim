@@ -113,6 +113,7 @@ class PublicPageTest extends TestCase
             'phone' => '0612345678',
             'skills' => 'Vue.js, Laravel',
             'cv' => $file,
+            'consent' => '1',
         ]);
 
         $response->assertRedirect(route('public.jobs.apply.success', $job));
@@ -121,5 +122,69 @@ class PublicPageTest extends TestCase
         $this->assertDatabaseHas('applications', ['job_posting_id' => $job->id]);
         $this->assertDatabaseHas('cvs', ['original_filename' => 'cv.pdf']);
         $this->assertEquals(1, Application::count());
+        $this->assertNotNull(\App\Models\Candidate::where('email', 'alice@example.com')->first()->consent_at);
+    }
+
+    public function test_public_application_requires_consent(): void
+    {
+        Storage::fake('local');
+
+        $job = JobPosting::create([
+            'title' => 'Développeur',
+            'description' => 'Description test',
+            'is_open' => true,
+        ]);
+
+        $response = $this->from(route('public.jobs.apply', $job))->post(route('public.jobs.apply.store', $job), [
+            'first_name' => 'Alice',
+            'last_name' => 'Durand',
+            'email' => 'alice@example.com',
+            'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+        ]);
+
+        $response->assertSessionHasErrors('consent');
+        $this->assertEquals(0, Application::count());
+    }
+
+    public function test_same_email_reuses_candidate_and_blocks_duplicate_job_application(): void
+    {
+        Storage::fake('local');
+
+        $recruiter = User::factory()->create();
+        $recruiter->assignRole('recruteur');
+
+        $jobA = JobPosting::create(['title' => 'Dev A', 'description' => 'A', 'is_open' => true]);
+        $jobB = JobPosting::create(['title' => 'Dev B', 'description' => 'B', 'is_open' => true]);
+
+        $payload = [
+            'first_name' => 'Alice',
+            'last_name' => 'Durand',
+            'email' => 'alice@example.com',
+            'consent' => '1',
+            'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
+        ];
+
+        $this->post(route('public.jobs.apply.store', $jobA), $payload)->assertRedirect();
+        $this->post(route('public.jobs.apply.store', $jobB), [
+            ...$payload,
+            'cv' => UploadedFile::fake()->create('cv2.pdf', 100, 'application/pdf'),
+        ])->assertRedirect();
+
+        $this->assertEquals(1, \App\Models\Candidate::where('email', 'alice@example.com')->count());
+        $this->assertEquals(2, Application::count());
+
+        $this->from(route('public.jobs.apply', $jobA))
+            ->post(route('public.jobs.apply.store', $jobA), [
+                ...$payload,
+                'cv' => UploadedFile::fake()->create('cv3.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('email');
+
+        $this->assertEquals(2, Application::count());
+    }
+
+    public function test_privacy_page_is_public(): void
+    {
+        $this->get(route('public.privacy'))->assertOk();
     }
 }

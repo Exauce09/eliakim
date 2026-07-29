@@ -75,6 +75,7 @@ class PublicController extends Controller
 
         return Inertia::render('Public/Jobs/Apply', [
             'job' => $jobPosting->only(['id', 'title', 'department', 'location']),
+            'retentionMonths' => config('eliakim.cv_retention_months', 24),
         ]);
     }
 
@@ -89,7 +90,10 @@ class PublicController extends Controller
             'phone' => 'nullable|string|max:50',
             'skills' => 'nullable|string|max:2000',
             'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
+            'consent' => 'accepted',
         ]);
+
+        $validated['consent_at'] = now();
 
         $this->applicationService->submitApplication(
             $jobPosting,
@@ -108,6 +112,13 @@ class PublicController extends Controller
 
         return Inertia::render('Public/Jobs/ApplySuccess', [
             'job' => $jobPosting->only(['id', 'title', 'department', 'location']),
+        ]);
+    }
+
+    public function privacy(): Response
+    {
+        return Inertia::render('Public/Privacy', [
+            'retentionMonths' => config('eliakim.cv_retention_months', 24),
         ]);
     }
 }
