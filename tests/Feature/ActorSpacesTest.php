@@ -73,7 +73,37 @@ class ActorSpacesTest extends TestCase
         $this->assertNotNull($application);
         $this->assertEquals('Je postule avec motivation.', $application->cover_letter);
         $this->assertNotEmpty($application->tracking_token);
+        $this->assertNotEmpty($application->tracking_code);
+        $this->assertSame(8, strlen($application->tracking_code));
         $response->assertSessionHas('tracking_token', $application->tracking_token);
+        $response->assertSessionHas('tracking_code', $application->tracking_code);
+    }
+
+    public function test_candidate_can_lookup_tracking_code(): void
+    {
+        $job = JobPosting::create(['title' => 'Dev', 'description' => 'Desc', 'is_open' => true]);
+        $candidate = Candidate::create(['first_name' => 'A', 'last_name' => 'B', 'email' => 'code@b.com']);
+        $status = ApplicationStatus::where('slug', 'recue')->firstOrFail();
+        $token = Str::random(48);
+
+        Application::create([
+            'candidate_id' => $candidate->id,
+            'job_posting_id' => $job->id,
+            'status_id' => $status->id,
+            'applied_at' => now(),
+            'tracking_token' => $token,
+            'tracking_code' => 'AB12CD34',
+        ]);
+
+        $this->get(route('public.track.form'))
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page->component('Public/TrackLookup'));
+
+        $this->post(route('public.track.lookup'), ['code' => 'ab12-cd34'])
+            ->assertRedirect(route('public.track', $token));
+
+        $this->post(route('public.track.lookup'), ['code' => 'WRONG999'])
+            ->assertSessionHasErrors('code');
     }
 
     public function test_recruiter_can_view_pipeline(): void

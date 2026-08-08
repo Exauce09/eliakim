@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Application;
 use App\Models\JobPosting;
 use App\Services\ApplicationService;
 use Illuminate\Http\RedirectResponse;
@@ -117,7 +118,8 @@ class PublicController extends Controller
                 'token' => $application->tracking_token,
             ])
             ->with('success', 'Votre candidature a bien été envoyée.')
-            ->with('tracking_token', $application->tracking_token);
+            ->with('tracking_token', $application->tracking_token)
+            ->with('tracking_code', $application->tracking_code);
     }
 
     public function applySuccess(Request $request, JobPosting $jobPosting): Response
@@ -125,16 +127,53 @@ class PublicController extends Controller
         abort_unless($jobPosting->is_open, 404);
 
         $trackingToken = $request->query('token') ?: session('tracking_token');
+        $trackingCode = session('tracking_code');
+
+        if ($trackingToken && ! $trackingCode) {
+            $trackingCode = Application::query()
+                ->where('tracking_token', $trackingToken)
+                ->value('tracking_code');
+        }
 
         return Inertia::render('Public/Jobs/ApplySuccess', [
             'job' => $jobPosting->only(['id', 'title', 'department', 'location']),
             'trackingToken' => $trackingToken,
+            'trackingCode' => $trackingCode,
         ]);
+    }
+
+    public function trackForm(): Response
+    {
+        return Inertia::render('Public/TrackLookup');
+    }
+
+    public function trackLookup(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'code' => 'required|string|min:6|max:64',
+        ]);
+
+        $normalized = ApplicationService::normalizeTrackingCode($validated['code']);
+
+        $application = Application::query()
+            ->where(function ($q) use ($normalized, $validated) {
+                $q->where('tracking_code', $normalized)
+                    ->orWhere('tracking_token', $validated['code']);
+            })
+            ->first();
+
+        if (! $application) {
+            return back()
+                ->withInput()
+                ->withErrors(['code' => 'Code introuvable. Vérifiez le code reçu après votre candidature.']);
+        }
+
+        return redirect()->route('public.track', $application->tracking_token);
     }
 
     public function trackApplication(string $token): Response
     {
-        $application = \App\Models\Application::query()
+        $application = Application::query()
             ->with(['candidate', 'jobPosting', 'status', 'statusHistories.toStatus'])
             ->where('tracking_token', $token)
             ->firstOrFail();
@@ -145,6 +184,7 @@ class PublicController extends Controller
                 'applied_at' => $application->applied_at,
                 'start_date' => $application->start_date?->toDateString(),
                 'cover_letter' => $application->cover_letter,
+                'tracking_code' => $application->tracking_code,
                 'candidate' => $application->candidate?->only(['first_name', 'last_name']),
                 'job' => $application->jobPosting?->only(['id', 'title', 'department', 'location']),
                 'status' => $application->status?->only(['name', 'slug', 'color']),

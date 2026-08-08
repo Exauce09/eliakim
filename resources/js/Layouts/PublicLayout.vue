@@ -7,7 +7,7 @@ const user = computed(() => page.props.auth?.user);
 const isHome = computed(() => page.component === 'Public/Home');
 /** Pages réservées au parcours candidat — pas de bouton Espace RH. */
 const isCandidatePortal = computed(() =>
-    ['Public/Track', 'Public/Jobs/Apply', 'Public/Jobs/ApplySuccess'].includes(page.component),
+    ['Public/Track', 'Public/TrackLookup', 'Public/Jobs/Apply', 'Public/Jobs/ApplySuccess'].includes(page.component),
 );
 const year = new Date().getFullYear();
 const mobileOpen = ref(false);
@@ -66,6 +66,14 @@ const logoTextClass = computed(() =>
 
                 <div class="flex items-center gap-2">
                     <Link
+                        v-if="!isCandidatePortal"
+                        :href="route('public.track.form')"
+                        class="hidden rounded-lg px-3 py-2 text-sm font-semibold transition sm:inline-flex"
+                        :class="linkClass"
+                    >
+                        Suivre ma candidature
+                    </Link>
+                    <Link
                         v-if="isCandidatePortal"
                         :href="route('public.home')"
                         class="hidden rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
@@ -90,10 +98,12 @@ const logoTextClass = computed(() =>
             <div v-if="mobileOpen" class="border-t border-slate-100 bg-white px-4 py-3 md:hidden">
                 <template v-if="isCandidatePortal">
                     <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-brand-600">Portail candidat</p>
+                    <Link :href="route('public.track.form')" class="mt-1 block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="mobileOpen = false">Suivre ma candidature</Link>
                     <Link :href="route('public.home')" class="mt-1 block rounded-lg bg-brand-600 px-3 py-2.5 text-center text-sm font-semibold text-white" @click="mobileOpen = false">Voir les offres</Link>
                 </template>
                 <template v-else>
                     <a v-for="link in navLinks" :key="link.href" :href="link.href" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="mobileOpen = false">{{ link.label }}</a>
+                    <Link :href="route('public.track.form')" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="mobileOpen = false">Suivre ma candidature</Link>
                     <Link :href="user ? route('dashboard') : route('login')" class="mt-2 block rounded-lg bg-brand-600 px-3 py-2.5 text-center text-sm font-semibold text-white" @click="mobileOpen = false">{{ user ? 'Espace RH' : 'Connexion RH' }}</Link>
                 </template>
             </div>
@@ -123,6 +133,7 @@ const logoTextClass = computed(() =>
                             <li><a href="mailto:rh@eliakim-recrutement.fr" class="transition hover:text-white">rh@eliakim-recrutement.fr</a></li>
                             <li>+33 1 23 45 67 89</li>
                             <li>Paris & Lyon</li>
+                            <li><Link :href="route('public.track.form')" class="transition hover:text-white">Suivre ma candidature</Link></li>
                             <li><Link :href="route('public.privacy')" class="transition hover:text-white">Confidentialité</Link></li>
                         </ul>
                     </div>

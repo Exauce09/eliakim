@@ -10,6 +10,7 @@ use App\Models\Candidate;
 use App\Models\Cv;
 use App\Models\JobPosting;
 use App\Models\User;
+use App\Services\ApplicationService;
 use App\Services\MatchingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
@@ -217,6 +218,7 @@ class DemoSeeder extends Seeder
                 'applied_at' => $appliedAt,
                 'cover_letter' => "Madame, Monsieur,\n\nJe souhaite candidater au poste de {$jobs[$scenario['job']]->title}. Mon parcours correspond au profil recherché.",
                 'tracking_token' => Str::random(48),
+                'tracking_code' => app(ApplicationService::class)->generateTrackingCode(),
                 'archived_at' => ! empty($scenario['archived']) ? now()->subMonth() : null,
             ]);
 

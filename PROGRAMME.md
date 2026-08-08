@@ -35,6 +35,7 @@ php artisan eliakim:recompute-match-scores
 | B3 | Logs extraction CV (déjà en place) | ✅ |
 | B4 | Message « décision humaine » visible RH | ✅ |
 | B5 | Environnement : PHP ≥ 8.3, `scripts/serve.ps1`, Vite | ✅ |
+| B6 | Suivi candidat par **code** (sans coller l’URL) | ✅ |
 
 ### Sauvegarde (B2)
 

@@ -138,7 +138,13 @@ const statusMessage = computed(() => {
                 </div>
 
                 <p class="mt-10 text-center text-xs text-slate-400">
-                    Conservez ce lien personnel — il constitue votre espace de suivi sécurisé.
+                    <span v-if="application.tracking_code">
+                        Votre code :
+                        <span class="font-mono font-semibold text-slate-600">{{ application.tracking_code }}</span>
+                        — retrouvez-le via
+                        <Link :href="route('public.track.form')" class="font-medium text-brand-600 hover:underline">Suivre ma candidature</Link>.
+                    </span>
+                    <span v-else>Conservez votre code de suivi pour revenir sur cette page.</span>
                     <br>
                     <Link :href="route('public.privacy')" class="font-medium text-brand-600 hover:underline">Politique de confidentialité</Link>
                 </p>

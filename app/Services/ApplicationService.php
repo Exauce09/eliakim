@@ -80,6 +80,7 @@ class ApplicationService
                 'applied_at' => now(),
                 'cover_letter' => $candidateData['cover_letter'] ?? null,
                 'tracking_token' => Str::random(48),
+                'tracking_code' => $this->generateTrackingCode(),
             ]);
 
             ApplicationStatusHistory::create([
@@ -162,5 +163,24 @@ class ApplicationService
         if ($application->assignee) {
             $application->assignee->notify(new ApplicationReceivedNotification($application));
         }
+    }
+
+    public function generateTrackingCode(): string
+    {
+        $alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+        do {
+            $code = '';
+            for ($i = 0; $i < 8; $i++) {
+                $code .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+            }
+        } while (Application::where('tracking_code', $code)->exists());
+
+        return $code;
+    }
+
+    public static function normalizeTrackingCode(string $input): string
+    {
+        return strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $input) ?? '');
     }
 }

@@ -16,6 +16,7 @@ class Application extends BaseModel
         'applied_at',
         'cover_letter',
         'tracking_token',
+        'tracking_code',
         'match_score',
         'match_details',
         'start_date',

@@ -16,6 +16,10 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'index'])->name('public.home');
 Route::get('/confidentialite', [PublicController::class, 'privacy'])->name('public.privacy');
+Route::get('/suivi', [PublicController::class, 'trackForm'])->name('public.track.form');
+Route::post('/suivi', [PublicController::class, 'trackLookup'])
+    ->middleware('throttle:10,1')
+    ->name('public.track.lookup');
 Route::get('/suivi/{token}', [PublicController::class, 'trackApplication'])->name('public.track');
 Route::get('/offres/{jobPosting}', [PublicController::class, 'showJob'])->name('public.jobs.show');
 Route::get('/offres/{jobPosting}/postuler', [PublicController::class, 'applyForm'])->name('public.jobs.apply');
