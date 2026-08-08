@@ -19,12 +19,12 @@ class JobPostingPolicy
 
     public function create(User $user): bool
     {
-        return $user->hasAnyRole(['admin', 'recruteur']);
+        return $user->hasAnyRole(['admin', 'recruteur', 'manager']);
     }
 
     public function update(User $user, JobPosting $jobPosting): bool
     {
-        return $user->hasAnyRole(['admin', 'recruteur']);
+        return $user->hasAnyRole(['admin', 'recruteur', 'manager']);
     }
 
     public function delete(User $user, JobPosting $jobPosting): bool

@@ -14,6 +14,11 @@ class Application extends BaseModel
         'status_id',
         'assigned_to',
         'applied_at',
+        'cover_letter',
+        'tracking_token',
+        'match_score',
+        'match_details',
+        'start_date',
         'archived_at',
     ];
 
@@ -22,6 +27,9 @@ class Application extends BaseModel
         return [
             'applied_at' => 'datetime',
             'archived_at' => 'datetime',
+            'start_date' => 'date',
+            'match_score' => 'integer',
+            'match_details' => 'array',
         ];
     }
 
@@ -101,6 +109,7 @@ class Application extends BaseModel
             'status' => $query->join('application_statuses', 'applications.status_id', '=', 'application_statuses.id')
                 ->orderBy('application_statuses.order')
                 ->select('applications.*'),
+            'match_score' => $query->orderByDesc('match_score')->orderByDesc('applied_at'),
             'applied_at' => $query->orderByDesc('applied_at'),
             default => $query->orderByDesc('applied_at'),
         };

@@ -24,7 +24,8 @@ class ApplicationPolicy
 
     public function update(User $user, Application $application): bool
     {
-        return $user->hasAnyRole(['admin', 'recruteur']);
+        // Notes d'entretien : recruteur + hiring manager
+        return $user->hasAnyRole(['admin', 'recruteur', 'manager']);
     }
 
     public function delete(User $user, Application $application): bool
@@ -34,11 +35,13 @@ class ApplicationPolicy
 
     public function changeStatus(User $user, Application $application): bool
     {
-        if ($user->hasAnyRole(['admin', 'recruteur'])) {
-            return true;
-        }
+        // Décision finale d'embauche : hiring manager inclus
+        return $user->canChangeApplicationStatus();
+    }
 
-        return $user->hasRole('manager');
+    public function recalculateMatch(User $user, Application $application): bool
+    {
+        return $user->hasAnyRole(['admin', 'recruteur', 'manager']);
     }
 
     public function archive(User $user, Application $application): bool

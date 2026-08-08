@@ -148,4 +148,61 @@ class ApplicationManagementTest extends TestCase
             ->get(route('applications.create'))
             ->assertForbidden();
     }
+
+    public function test_hiring_manager_can_manage_job_postings_and_change_status(): void
+    {
+        $manager = User::factory()->create();
+        $manager->assignRole('manager');
+
+        $this->actingAs($manager)
+            ->get(route('job-postings.create'))
+            ->assertOk();
+
+        $this->actingAs($manager)
+            ->post(route('job-postings.store'), [
+                'title' => 'Poste équipe produit',
+                'description' => 'Besoin validé par le hiring manager',
+                'department' => 'Produit',
+                'location' => 'Paris',
+                'required_skills' => 'Produit, Agile, Communication',
+                'is_open' => true,
+            ])
+            ->assertRedirect(route('job-postings.index'));
+
+        $this->actingAs($manager)
+            ->get(route('applications.create'))
+            ->assertForbidden();
+
+        $candidate = Candidate::create([
+            'first_name' => 'Sam',
+            'last_name' => 'Test',
+            'email' => 'sam@example.com',
+        ]);
+        $job = JobPosting::create(['title' => 'Dev', 'description' => 'Desc', 'is_open' => true]);
+        $status = ApplicationStatus::where('slug', 'recue')->firstOrFail();
+        $next = ApplicationStatus::where('slug', 'entretien')->firstOrFail();
+
+        $application = Application::create([
+            'candidate_id' => $candidate->id,
+            'job_posting_id' => $job->id,
+            'status_id' => $status->id,
+            'assigned_to' => $this->recruiter->id,
+            'applied_at' => now(),
+        ]);
+
+        $this->actingAs($manager)
+            ->patch(route('applications.status', $application), [
+                'status_id' => $next->id,
+                'comment' => 'Go entretien',
+            ])
+            ->assertRedirect();
+
+        $this->assertEquals($next->id, $application->fresh()->status_id);
+
+        $this->actingAs($manager)
+            ->post(route('applications.notes', $application), [
+                'content' => 'Bon fit culturel',
+            ])
+            ->assertRedirect();
+    }
 }

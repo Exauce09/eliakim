@@ -9,6 +9,7 @@ use App\Models\JobPosting;
 use App\Models\User;
 use App\Services\ApplicationService;
 use App\Services\ArchiveService;
+use App\Services\MatchingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -19,6 +20,7 @@ class ApplicationController extends Controller
     public function __construct(
         private ApplicationService $applicationService,
         private ArchiveService $archiveService,
+        private MatchingService $matchingService,
     ) {}
 
     public function index(Request $request): Response
@@ -69,6 +71,7 @@ class ApplicationController extends Controller
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:50',
             'skills' => 'nullable|string',
+            'cover_letter' => 'nullable|string|max:10000',
             'job_posting_id' => 'required|exists:job_postings,id',
             'assigned_to' => 'nullable|exists:users,id',
             'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
@@ -114,6 +117,8 @@ class ApplicationController extends Controller
             'recruiters' => User::role(['admin', 'recruteur'])->orderBy('name')->get(['id', 'name']),
             'canManage' => request()->user()->canManageApplications(),
             'canChangeStatus' => request()->user()->can('changeStatus', $application),
+            'canAddNotes' => request()->user()->canAddNotes(),
+            'canRecalculateMatch' => request()->user()->can('recalculateMatch', $application),
         ]);
     }
 
@@ -124,12 +129,39 @@ class ApplicationController extends Controller
         $validated = $request->validate([
             'status_id' => 'required|exists:application_statuses,id',
             'comment' => 'nullable|string|max:1000',
+            'start_date' => 'nullable|date|after_or_equal:today',
         ]);
 
         $newStatus = ApplicationStatus::findOrFail($validated['status_id']);
-        $this->applicationService->changeStatus($application, $newStatus, $request->user(), $validated['comment'] ?? null);
+
+        if ($newStatus->slug === 'embauche' && empty($validated['start_date']) && ! $application->start_date) {
+            return back()->withErrors([
+                'start_date' => 'Indiquez la date de début de travail pour une embauche.',
+            ]);
+        }
+
+        $this->applicationService->changeStatus(
+            $application,
+            $newStatus,
+            $request->user(),
+            $validated['comment'] ?? null,
+            $validated['start_date'] ?? null,
+        );
 
         return back()->with('success', 'Statut mis à jour.');
+    }
+
+    public function updateStartDate(Request $request, Application $application): RedirectResponse
+    {
+        $this->authorize('changeStatus', $application);
+
+        $validated = $request->validate([
+            'start_date' => 'required|date',
+        ]);
+
+        $this->applicationService->updateStartDate($application, $validated['start_date']);
+
+        return back()->with('success', 'Date de début enregistrée.');
     }
 
     public function storeNote(Request $request, Application $application): RedirectResponse
@@ -145,6 +177,15 @@ class ApplicationController extends Controller
         ]);
 
         return back()->with('success', 'Note ajoutée.');
+    }
+
+    public function recalculateMatch(Application $application): RedirectResponse
+    {
+        $this->authorize('recalculateMatch', $application);
+
+        $this->matchingService->applyToApplication($application);
+
+        return back()->with('success', 'Score de matching recalculé.');
     }
 
     public function archive(Application $application): RedirectResponse

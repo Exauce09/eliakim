@@ -116,13 +116,40 @@ class PublicPageTest extends TestCase
             'consent' => '1',
         ]);
 
-        $response->assertRedirect(route('public.jobs.apply.success', $job));
+        $response->assertRedirect();
+        $this->assertStringContainsString(route('public.jobs.apply.success', $job, absolute: false), parse_url($response->headers->get('Location'), PHP_URL_PATH) ?? '');
+        $this->assertNotEmpty(parse_url($response->headers->get('Location'), PHP_URL_QUERY));
 
         $this->assertDatabaseHas('candidates', ['email' => 'alice@example.com']);
         $this->assertDatabaseHas('applications', ['job_posting_id' => $job->id]);
         $this->assertDatabaseHas('cvs', ['original_filename' => 'cv.pdf']);
         $this->assertEquals(1, Application::count());
         $this->assertNotNull(\App\Models\Candidate::where('email', 'alice@example.com')->first()->consent_at);
+    }
+
+    public function test_honeypot_rejects_bot_application_silently(): void
+    {
+        Storage::fake('local');
+
+        $job = JobPosting::create([
+            'title' => 'Développeur',
+            'description' => 'Description test',
+            'required_skills' => 'Laravel',
+            'is_open' => true,
+        ]);
+
+        $file = UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf');
+
+        $this->post(route('public.jobs.apply.store', $job), [
+            'first_name' => 'Bot',
+            'last_name' => 'Spam',
+            'email' => 'bot@spam.test',
+            'cv' => $file,
+            'consent' => '1',
+            'website' => 'https://spam.example',
+        ])->assertRedirect(route('public.jobs.apply.success', $job));
+
+        $this->assertEquals(0, Application::count());
     }
 
     public function test_public_application_requires_consent(): void
@@ -160,6 +187,7 @@ class PublicPageTest extends TestCase
             'first_name' => 'Alice',
             'last_name' => 'Durand',
             'email' => 'alice@example.com',
+            'skills' => 'Laravel, PHP',
             'consent' => '1',
             'cv' => UploadedFile::fake()->create('cv.pdf', 100, 'application/pdf'),
         ];

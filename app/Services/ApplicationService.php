@@ -12,12 +12,14 @@ use App\Notifications\ApplicationReceivedNotification;
 use App\Notifications\ApplicationStatusChangedNotification;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class ApplicationService
 {
     public function __construct(
         private CvStorageService $cvStorageService,
+        private MatchingService $matchingService,
     ) {}
 
     public function submitApplication(
@@ -27,7 +29,7 @@ class ApplicationService
         ?User $submittedBy = null,
         ?User $assignee = null,
     ): Application {
-        return DB::transaction(function () use ($jobPosting, $candidateData, $cv, $submittedBy, $assignee) {
+        $application = DB::transaction(function () use ($jobPosting, $candidateData, $cv, $submittedBy, $assignee) {
             $email = strtolower(trim($candidateData['email']));
 
             $candidate = Candidate::query()->where('email', $email)->first();
@@ -76,6 +78,8 @@ class ApplicationService
                 'status_id' => $initialStatus->id,
                 'assigned_to' => $assignee?->id,
                 'applied_at' => now(),
+                'cover_letter' => $candidateData['cover_letter'] ?? null,
+                'tracking_token' => Str::random(48),
             ]);
 
             ApplicationStatusHistory::create([
@@ -88,22 +92,43 @@ class ApplicationService
                     : 'Candidature soumise via le site public',
             ]);
 
-            $this->notifyNewApplication($application);
+            $application->setRelation('candidate', $candidate);
+            $application->setRelation('jobPosting', $jobPosting);
+            $this->matchingService->applyToApplication($application);
 
-            return $application;
+            return $application->fresh(['candidate', 'jobPosting', 'status', 'assignee']) ?? $application;
         });
+
+        try {
+            $this->notifyNewApplication($application);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return $application;
     }
 
     public function changeStatus(
         Application $application,
         ApplicationStatus $newStatus,
         User $user,
-        ?string $comment = null
+        ?string $comment = null,
+        ?string $startDate = null,
     ): Application {
-        return DB::transaction(function () use ($application, $newStatus, $user, $comment) {
+        return DB::transaction(function () use ($application, $newStatus, $user, $comment, $startDate) {
             $oldStatusId = $application->status_id;
 
-            $application->update(['status_id' => $newStatus->id]);
+            $payload = ['status_id' => $newStatus->id];
+
+            if ($newStatus->slug === 'embauche' && $startDate) {
+                $payload['start_date'] = $startDate;
+            }
+
+            if ($newStatus->slug !== 'embauche') {
+                // Keep existing start_date if moving away, or clear — keep it for history
+            }
+
+            $application->update($payload);
 
             ApplicationStatusHistory::create([
                 'application_id' => $application->id,
@@ -121,6 +146,13 @@ class ApplicationService
 
             return $application;
         });
+    }
+
+    public function updateStartDate(Application $application, ?string $startDate): Application
+    {
+        $application->update(['start_date' => $startDate]);
+
+        return $application->fresh();
     }
 
     public function notifyNewApplication(Application $application): void

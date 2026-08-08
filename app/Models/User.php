@@ -37,8 +37,41 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasRole('admin');
     }
 
+    public function isHiringManager(): bool
+    {
+        return $this->hasRole('manager');
+    }
+
+    /** Recruteur / admin : saisie candidatures, notes, archives. */
     public function canManageApplications(): bool
     {
         return $this->hasAnyRole(['admin', 'recruteur']);
+    }
+
+    /** Hiring manager : définir / valider les fiches de poste. */
+    public function canManageJobs(): bool
+    {
+        return $this->hasAnyRole(['admin', 'recruteur', 'manager']);
+    }
+
+    /** Feedback d'entretien / notes sur une candidature. */
+    public function canAddNotes(): bool
+    {
+        return $this->hasAnyRole(['admin', 'recruteur', 'manager']);
+    }
+
+    public function canChangeApplicationStatus(): bool
+    {
+        return $this->hasAnyRole(['admin', 'recruteur', 'manager']);
+    }
+
+    /** Point d'entrée post-login selon l'acteur. */
+    public function homeRouteName(): string
+    {
+        if ($this->hasRole('manager') && ! $this->hasRole('admin')) {
+            return 'manager.index';
+        }
+
+        return 'dashboard';
     }
 }

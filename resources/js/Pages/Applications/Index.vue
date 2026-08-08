@@ -1,6 +1,7 @@
 <script setup>
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout.vue';
 import FlashMessage from '@/Components/FlashMessage.vue';
+import MatchScoreBadge from '@/Components/MatchScoreBadge.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
 import { Head, Link, router } from '@inertiajs/vue3';
 import { ref, watch } from 'vue';
@@ -29,7 +30,7 @@ watch(localFilters, (value) => {
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-semibold leading-tight text-gray-800">Candidatures</h2>
                 <Link v-if="canManage" :href="route('applications.create')">
-                    <PrimaryButton>Nouvelle candidature</PrimaryButton>
+                    <PrimaryButton>Saisie manuelle (CV reçu)</PrimaryButton>
                 </Link>
             </div>
         </template>
@@ -54,6 +55,7 @@ watch(localFilters, (value) => {
                     </select>
                     <select v-model="localFilters.sort" class="rounded-md border-gray-300 shadow-sm">
                         <option value="applied_at">Date candidature</option>
+                        <option value="match_score">Score matching</option>
                         <option value="name">Nom</option>
                         <option value="status">Statut</option>
                     </select>
@@ -69,6 +71,7 @@ watch(localFilters, (value) => {
                             <tr>
                                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Candidat</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Offre</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Score</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Statut</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Recruteur</th>
                                 <th class="px-6 py-3 text-left text-xs font-medium uppercase text-gray-500">Date</th>
@@ -83,6 +86,9 @@ watch(localFilters, (value) => {
                                 </td>
                                 <td class="px-6 py-4 text-sm text-gray-700">{{ app.job_posting.title }}</td>
                                 <td class="px-6 py-4">
+                                    <MatchScoreBadge :score="app.match_score" compact />
+                                </td>
+                                <td class="px-6 py-4">
                                     <span class="inline-flex rounded-full px-2 py-1 text-xs font-semibold text-white" :style="{ backgroundColor: app.status.color }">
                                         {{ app.status.name }}
                                     </span>
@@ -94,7 +100,7 @@ watch(localFilters, (value) => {
                                 </td>
                             </tr>
                             <tr v-if="!applications.data.length">
-                                <td colspan="6" class="px-6 py-8 text-center text-gray-500">Aucune candidature trouvée.</td>
+                                <td colspan="7" class="px-6 py-8 text-center text-gray-500">Aucune candidature trouvée.</td>
                             </tr>
                         </tbody>
                     </table>

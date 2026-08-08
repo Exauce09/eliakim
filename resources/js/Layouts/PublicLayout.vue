@@ -5,6 +5,10 @@ import { computed, onMounted, onUnmounted, ref } from 'vue';
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
 const isHome = computed(() => page.component === 'Public/Home');
+/** Pages réservées au parcours candidat — pas de bouton Espace RH. */
+const isCandidatePortal = computed(() =>
+    ['Public/Track', 'Public/Jobs/Apply', 'Public/Jobs/ApplySuccess'].includes(page.component),
+);
 const year = new Date().getFullYear();
 const mobileOpen = ref(false);
 const scrolled = ref(false);
@@ -53,12 +57,23 @@ const logoTextClass = computed(() =>
                     </div>
                 </Link>
 
-                <nav class="hidden items-center gap-1 md:flex">
+                <nav v-if="!isCandidatePortal" class="hidden items-center gap-1 md:flex">
                     <a v-for="link in navLinks" :key="link.href" :href="link.href" class="rounded-lg px-3.5 py-2 text-sm font-medium transition" :class="linkClass">{{ link.label }}</a>
                 </nav>
+                <p v-else class="hidden text-xs font-semibold uppercase tracking-wider text-brand-600 sm:block">
+                    Portail candidat
+                </p>
 
                 <div class="flex items-center gap-2">
                     <Link
+                        v-if="isCandidatePortal"
+                        :href="route('public.home')"
+                        class="hidden rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:inline-flex"
+                    >
+                        Voir les offres
+                    </Link>
+                    <Link
+                        v-else
                         :href="user ? route('dashboard') : route('login')"
                         class="hidden rounded-lg px-4 py-2 text-sm font-semibold shadow-sm transition sm:inline-flex"
                         :class="isHome && !scrolled ? 'bg-white text-slate-900 hover:bg-brand-50' : 'bg-brand-600 text-white hover:bg-brand-700'"
@@ -73,8 +88,14 @@ const logoTextClass = computed(() =>
             </div>
 
             <div v-if="mobileOpen" class="border-t border-slate-100 bg-white px-4 py-3 md:hidden">
-                <a v-for="link in navLinks" :key="link.href" :href="link.href" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="mobileOpen = false">{{ link.label }}</a>
-                <Link :href="user ? route('dashboard') : route('login')" class="mt-2 block rounded-lg bg-brand-600 px-3 py-2.5 text-center text-sm font-semibold text-white" @click="mobileOpen = false">{{ user ? 'Espace RH' : 'Connexion RH' }}</Link>
+                <template v-if="isCandidatePortal">
+                    <p class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-brand-600">Portail candidat</p>
+                    <Link :href="route('public.home')" class="mt-1 block rounded-lg bg-brand-600 px-3 py-2.5 text-center text-sm font-semibold text-white" @click="mobileOpen = false">Voir les offres</Link>
+                </template>
+                <template v-else>
+                    <a v-for="link in navLinks" :key="link.href" :href="link.href" class="block rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50" @click="mobileOpen = false">{{ link.label }}</a>
+                    <Link :href="user ? route('dashboard') : route('login')" class="mt-2 block rounded-lg bg-brand-600 px-3 py-2.5 text-center text-sm font-semibold text-white" @click="mobileOpen = false">{{ user ? 'Espace RH' : 'Connexion RH' }}</Link>
+                </template>
             </div>
         </header>
 

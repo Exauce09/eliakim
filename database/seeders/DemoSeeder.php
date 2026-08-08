@@ -10,6 +10,7 @@ use App\Models\Candidate;
 use App\Models\Cv;
 use App\Models\JobPosting;
 use App\Models\User;
+use App\Services\MatchingService;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -24,17 +25,23 @@ class DemoSeeder extends Seeder
 
         $recruteur = User::where('email', 'recruteur@example.com')->firstOrFail();
         $admin = User::where('email', 'admin@example.com')->firstOrFail();
+        $manager = User::where('email', 'manager@example.com')->firstOrFail();
 
         $statuses = ApplicationStatus::all()->keyBy('slug');
 
-        $jobs = $this->seedJobPostings();
+        $jobs = $this->seedJobPostings($manager);
         $candidates = $this->seedCandidates();
 
         $this->seedApplications($jobs, $candidates, $statuses, $recruteur, $admin);
+
+        $matching = app(MatchingService::class);
+        Application::query()->with(['candidate', 'jobPosting'])->each(
+            fn (Application $application) => $matching->applyToApplication($application)
+        );
     }
 
     /** @return array<string, JobPosting> */
-    private function seedJobPostings(): array
+    private function seedJobPostings(User $manager): array
     {
         $definitions = [
             'fullstack' => [
@@ -42,6 +49,7 @@ class DemoSeeder extends Seeder
                 'description' => "Rejoignez notre équipe technique pour concevoir et maintenir nos applications web.\n\nProfil recherché :\n- 3+ ans d'expérience PHP/Laravel et Vue.js\n- Bonnes pratiques (tests, CI/CD, revue de code)\n- Esprit d'équipe et curiosité technique\n\nNous offrons : télétravail partiel, mutuelle, budget formation.",
                 'department' => 'Technique',
                 'location' => 'Paris',
+                'required_skills' => 'Laravel, Vue.js, PHP, MySQL, Git',
                 'is_open' => true,
             ],
             'recruteur' => [
@@ -49,6 +57,7 @@ class DemoSeeder extends Seeder
                 'description' => "Vous accompagnez les managers dans leurs recrutements de A à Z : sourcing, entretiens, suivi candidats.\n\nCompétences clés : conduite d'entretien, outils ATS, sens du relationnel, rigueur administrative.",
                 'department' => 'Ressources Humaines',
                 'location' => 'Lyon',
+                'required_skills' => 'Recrutement, ATS, Sourcing, Entretien',
                 'is_open' => true,
             ],
             'designer' => [
@@ -56,6 +65,7 @@ class DemoSeeder extends Seeder
                 'description' => "Créez des interfaces intuitives pour nos produits RH et nos sites carrière.\n\nStack : Figma, design system, prototypage, tests utilisateurs.\nVous collaborez étroitement avec l'équipe produit et développement.",
                 'department' => 'Design',
                 'location' => 'Paris',
+                'required_skills' => 'Figma, UX, UI, Design System, Prototypage',
                 'is_open' => true,
             ],
             'chef_projet' => [
@@ -63,6 +73,7 @@ class DemoSeeder extends Seeder
                 'description' => "Pilotez les projets digitaux de l'entreprise (refonte site, outils internes, intégrations).\n\nExpérience en gestion de projet agile, coordination multi-équipes, reporting direction.",
                 'department' => 'Technique',
                 'location' => 'Lyon',
+                'required_skills' => 'Agile, Gestion de projet, Coordination, Reporting',
                 'is_open' => true,
             ],
             'data_analyst' => [
@@ -70,6 +81,7 @@ class DemoSeeder extends Seeder
                 'description' => "Analysez nos données recrutement et RH pour aider à la prise de décision.\n\nSQL, Python, visualisation (Chart.js, Power BI), reporting mensuel aux équipes direction.",
                 'department' => 'Data',
                 'location' => 'Paris',
+                'required_skills' => 'SQL, Python, Power BI, Reporting',
                 'is_open' => true,
             ],
             'marketing' => [
@@ -77,6 +89,7 @@ class DemoSeeder extends Seeder
                 'description' => "Définissez et déployez la stratégie marketing de la marque employeur ELIAKIM.\n\nSEO, réseaux sociaux, campagnes d'acquisition candidats, partenariats écoles.",
                 'department' => 'Marketing',
                 'location' => 'Paris',
+                'required_skills' => 'SEO, Marketing, Réseaux sociaux, Acquisition',
                 'is_open' => true,
             ],
             'stage_dev' => [
@@ -84,6 +97,7 @@ class DemoSeeder extends Seeder
                 'description' => "Stage de 6 mois au sein de l'équipe technique.\n\nVous participerez au développement de fonctionnalités sur notre plateforme Laravel/Vue sous la supervision d'un mentor.",
                 'department' => 'Technique',
                 'location' => 'Lyon',
+                'required_skills' => 'Laravel, Vue.js, HTML, CSS',
                 'is_open' => true,
             ],
             'commercial' => [
@@ -91,12 +105,18 @@ class DemoSeeder extends Seeder
                 'description' => 'Poste pourvu — cette offre est conservée à titre de référence interne.',
                 'department' => 'Commercial',
                 'location' => 'Paris',
+                'required_skills' => 'Vente, Management, Negotiation',
                 'is_open' => false,
             ],
         ];
 
+        $managerJobs = ['fullstack', 'chef_projet', 'designer', 'stage_dev'];
+
         $jobs = [];
         foreach ($definitions as $key => $data) {
+            if (in_array($key, $managerJobs, true)) {
+                $data['hiring_manager_id'] = $manager->id;
+            }
             $jobs[$key] = JobPosting::create($data);
         }
 
@@ -195,6 +215,8 @@ class DemoSeeder extends Seeder
                 'status_id' => $statuses[$scenario['status']]->id,
                 'assigned_to' => $recruteur->id,
                 'applied_at' => $appliedAt,
+                'cover_letter' => "Madame, Monsieur,\n\nJe souhaite candidater au poste de {$jobs[$scenario['job']]->title}. Mon parcours correspond au profil recherché.",
+                'tracking_token' => Str::random(48),
                 'archived_at' => ! empty($scenario['archived']) ? now()->subMonth() : null,
             ]);
 

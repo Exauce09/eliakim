@@ -27,7 +27,7 @@ watch(localFilters, (value) => {
             <div class="flex items-center justify-between">
                 <h2 class="text-xl font-semibold leading-tight text-gray-800">Offres d'emploi</h2>
                 <Link v-if="canManage" :href="route('job-postings.create')">
-                    <PrimaryButton>Nouvelle offre</PrimaryButton>
+                    <PrimaryButton>Nouvelle fiche de poste</PrimaryButton>
                 </Link>
             </div>
         </template>

@@ -83,35 +83,78 @@ class PublicController extends Controller
     {
         abort_unless($jobPosting->is_open, 404);
 
+        // Honeypot anti-bot : les bots remplissent souvent ce champ caché
+        if (filled($request->input('website'))) {
+            return redirect()
+                ->route('public.jobs.apply.success', ['jobPosting' => $jobPosting])
+                ->with('success', 'Votre candidature a bien été envoyée.');
+        }
+
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:50',
             'skills' => 'nullable|string|max:2000',
+            'cover_letter' => 'nullable|string|max:10000',
             'cv' => 'required|file|mimes:pdf,doc,docx|max:5120',
             'consent' => 'accepted',
+            'website' => 'nullable|max:0',
         ]);
 
+        unset($validated['website']);
         $validated['consent_at'] = now();
 
-        $this->applicationService->submitApplication(
+        $application = $this->applicationService->submitApplication(
             $jobPosting,
             $validated,
             $request->file('cv'),
         );
 
         return redirect()
-            ->route('public.jobs.apply.success', $jobPosting)
-            ->with('success', 'Votre candidature a bien été envoyée.');
+            ->route('public.jobs.apply.success', [
+                'jobPosting' => $jobPosting,
+                'token' => $application->tracking_token,
+            ])
+            ->with('success', 'Votre candidature a bien été envoyée.')
+            ->with('tracking_token', $application->tracking_token);
     }
 
-    public function applySuccess(JobPosting $jobPosting): Response
+    public function applySuccess(Request $request, JobPosting $jobPosting): Response
     {
         abort_unless($jobPosting->is_open, 404);
 
+        $trackingToken = $request->query('token') ?: session('tracking_token');
+
         return Inertia::render('Public/Jobs/ApplySuccess', [
             'job' => $jobPosting->only(['id', 'title', 'department', 'location']),
+            'trackingToken' => $trackingToken,
+        ]);
+    }
+
+    public function trackApplication(string $token): Response
+    {
+        $application = \App\Models\Application::query()
+            ->with(['candidate', 'jobPosting', 'status', 'statusHistories.toStatus'])
+            ->where('tracking_token', $token)
+            ->firstOrFail();
+
+        return Inertia::render('Public/Track', [
+            'application' => [
+                'id' => $application->id,
+                'applied_at' => $application->applied_at,
+                'start_date' => $application->start_date?->toDateString(),
+                'cover_letter' => $application->cover_letter,
+                'candidate' => $application->candidate?->only(['first_name', 'last_name']),
+                'job' => $application->jobPosting?->only(['id', 'title', 'department', 'location']),
+                'status' => $application->status?->only(['name', 'slug', 'color']),
+                'history' => $application->statusHistories->map(fn ($h) => [
+                    'to' => $h->toStatus?->name,
+                    'at' => $h->created_at,
+                    'comment' => $h->comment,
+                ]),
+            ],
+            'token' => $token,
         ]);
     }
 

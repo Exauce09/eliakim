@@ -83,12 +83,23 @@ Les emails sont écrits dans les logs (`MAIL_MAILER=log` par défaut).
 
 ## Comptes de démonstration
 
-| Rôle | Email | Mot de passe |
-|------|-------|--------------|
-| Admin | admin@example.com | password |
-| Recruteur | recruteur@example.com | password |
-| Manager | manager@example.com | password |
-| Lecteur | lecteur@example.com | password |
+| Acteur | Rôle code | Email | Mot de passe |
+|--------|-----------|-------|--------------|
+| Personne qui recrute | `admin` | admin@example.com | password |
+| RH | `recruteur` | recruteur@example.com | password |
+| Manager | `manager` | manager@example.com | password |
+| Lecteur (consultation) | `lecteur` | lecteur@example.com | password |
+
+### Les 4 acteurs
+
+| Acteur | Rôle code | Responsabilités | Entrée |
+|--------|-----------|-----------------|--------|
+| **Candidat** | public / token | Offres, candidature, suivi `/suivi/{token}` | Site public |
+| **RH** | `recruteur` | Pipeline, sourcing, saisie, notes, archives, offres | `/dashboard` |
+| **Manager** | `manager` | Fiches de poste, feedback entretien, **décision finale** | `/mes-recrutements` |
+| **Personne qui recrute** | `admin` | Vue globale, users, paramètres, purge RGPD | `/dashboard` |
+
+Le rôle `lecteur` est un mode consultation seule (pas un acteur métier). Détail des écrans : [ACTORS.md](ACTORS.md). Programme fiabilité / matching : [PROGRAMME.md](PROGRAMME.md).
 
 ## Parcours de démonstration
 
@@ -111,11 +122,18 @@ Les emails sont écrits dans les logs (`MAIL_MAILER=log` par défaut).
 | Candidats | `/candidates` | 18 profils avec CV téléchargeables |
 | Archives | `/archives` | 1 candidature archivée |
 
-### 3. Administration (admin@example.com)
+### 3. Manager (manager@example.com)
+
+| Page | URL |
+|------|-----|
+| Mes recrutements | `/mes-recrutements` |
+
+### 4. Personne qui recrute (admin@example.com)
 
 | Page | URL |
 |------|-----|
 | Gestion utilisateurs | `/admin/users` |
+| Paramètres | `/admin/settings` |
 
 ### Données incluses dans la démo
 
@@ -133,6 +151,7 @@ Les emails sont écrits dans les logs (`MAIL_MAILER=log` par défaut).
 - **Candidatures** : création avec upload CV (PDF/DOC/DOCX, max 5 Mo)
 - **Tri et recherche** : par statut, offre, recruteur, date, nom, compétences
 - **Pipeline** : 6 étapes (reçue → présélection → entretien → offre → embauché → refusé)
+- **Matching local** : score compétences + lettre + texte CV (PDF/DOCX) ↔ offre (sans API), visible RH/Manager
 - **Historique** : journal horodaté des changements de statut
 - **Notes** : notes internes des recruteurs
 - **Archivage** : archivage et restauration des candidatures et CV

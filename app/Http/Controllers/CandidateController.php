@@ -23,7 +23,7 @@ class CandidateController extends Controller
                 });
             })
             ->active()
-            ->orderBy('last_name')
+            ->orderByDesc('id')
             ->paginate(15)
             ->withQueryString();
 

@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
         $users = [
             ['email' => 'admin@example.com', 'name' => 'Administrateur', 'role' => 'admin'],
             ['email' => 'recruteur@example.com', 'name' => 'Marie Recruteur', 'role' => 'recruteur'],
-            ['email' => 'manager@example.com', 'name' => 'Paul Manager', 'role' => 'manager'],
+            ['email' => 'manager@example.com', 'name' => 'Paul Hiring Manager', 'role' => 'manager'],
             ['email' => 'lecteur@example.com', 'name' => 'Luc Lecteur', 'role' => 'lecteur'],
         ];
 

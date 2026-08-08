@@ -17,6 +17,7 @@ const form = useForm({
     email: '',
     phone: '',
     skills: '',
+    cover_letter: '',
     job_posting_id: '',
     assigned_to: '',
     cv: null,
@@ -66,6 +67,12 @@ const submit = () => {
                     <div>
                         <InputLabel for="skills" value="Compétences" />
                         <textarea id="skills" v-model="form.skills" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+                    </div>
+
+                    <div>
+                        <InputLabel for="cover_letter" value="Lettre de motivation" />
+                        <textarea id="cover_letter" v-model="form.cover_letter" rows="4" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm" />
+                        <InputError :message="form.errors.cover_letter" class="mt-2" />
                     </div>
 
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
